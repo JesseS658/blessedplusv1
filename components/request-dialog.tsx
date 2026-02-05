@@ -7,24 +7,31 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/hooks/use-toast"
 
 interface RequestDialogProps {
   isOpen: boolean
   onClose: () => void
   prefilledTitle?: string
-  prefilledId?: number
 }
 
 type MediaCategory = "movie" | "tv"
 
-export function RequestDialog({ isOpen, onClose, prefilledTitle = "", prefilledId }: RequestDialogProps) {
+interface SearchResultItem {
+  id: number
+  mediaType?: string
+  title?: string
+  name?: string
+  releaseDate?: string
+  firstAirDate?: string
+  overview?: string
+}
+
+export function RequestDialog({ isOpen, onClose, prefilledTitle = "" }: RequestDialogProps) {
   const [titleInput, setTitleInput] = useState(prefilledTitle)
   const [categoryChoice, setCategoryChoice] = useState<MediaCategory>("movie")
-  const [notesInput, setNotesInput] = useState("")
-  const [searchResults, setSearchResults] = useState<any[]>([])
-  const [selectedMedia, setSelectedMedia] = useState<any>(null)
+  const [searchResults, setSearchResults] = useState<SearchResultItem[]>([])
+  const [selectedMedia, setSelectedMedia] = useState<SearchResultItem | null>(null)
   const [isSearching, setIsSearching] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [searchPerformed, setSearchPerformed] = useState(false)
@@ -50,7 +57,8 @@ export function RequestDialog({ isOpen, onClose, prefilledTitle = "", prefilledI
       }
 
       const data = await response.json()
-      const filtered = data.results?.filter((item: any) => {
+      // Filter by category - use explicit mediaType field or fallback to name/title detection
+      const filtered = data.results?.filter((item: SearchResultItem) => {
         const itemType = item.mediaType || (item.name ? "tv" : "movie")
         return itemType === categoryChoice
       }) || []
@@ -108,7 +116,6 @@ export function RequestDialog({ isOpen, onClose, prefilledTitle = "", prefilledI
 
       // Reset form
       setTitleInput("")
-      setNotesInput("")
       setSearchResults([])
       setSelectedMedia(null)
       setSearchPerformed(false)
@@ -126,7 +133,6 @@ export function RequestDialog({ isOpen, onClose, prefilledTitle = "", prefilledI
 
   const resetDialog = () => {
     setTitleInput(prefilledTitle)
-    setNotesInput("")
     setSearchResults([])
     setSelectedMedia(null)
     setSearchPerformed(false)
@@ -229,18 +235,6 @@ export function RequestDialog({ isOpen, onClose, prefilledTitle = "", prefilledI
               </div>
             </div>
           )}
-
-          {/* Notes */}
-          <div className="space-y-2">
-            <Label htmlFor="notes">Notes (Optional)</Label>
-            <Textarea
-              id="notes"
-              value={notesInput}
-              onChange={(e) => setNotesInput(e.target.value)}
-              placeholder="Add any additional notes..."
-              rows={3}
-            />
-          </div>
 
           {/* Submit Button */}
           <div className="flex justify-end gap-2 pt-4">
