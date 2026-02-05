@@ -1,10 +1,12 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Search, Bell, User } from "lucide-react"
+import { Search, Bell, User, Plus } from "lucide-react"
+import { RequestDialog } from "./request-dialog"
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
+  const [showRequestDialog, setShowRequestDialog] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20)
@@ -33,6 +35,14 @@ export function Navbar() {
       </div>
 
       <div className="flex items-center gap-4">
+        <button 
+          type="button" 
+          aria-label="Request Content" 
+          onClick={() => setShowRequestDialog(true)}
+          className="text-foreground transition-colors hover:text-muted-foreground"
+        >
+          <Plus className="h-5 w-5" />
+        </button>
         <button type="button" aria-label="Search" className="text-foreground transition-colors hover:text-muted-foreground">
           <Search className="h-5 w-5" />
         </button>
@@ -43,6 +53,10 @@ export function Navbar() {
           <User className="h-4 w-4" />
         </button>
       </div>
+      <RequestDialog 
+        isOpen={showRequestDialog} 
+        onClose={() => setShowRequestDialog(false)} 
+      />
     </header>
   )
 }

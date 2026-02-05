@@ -2,11 +2,13 @@
 
 import { useState, useCallback } from "react"
 import Image from "next/image"
-import { Play, Star } from "lucide-react"
+import { Play, Star, Plus } from "lucide-react"
 import type { Movie } from "@/lib/movie-data"
+import { RequestDialog } from "./request-dialog"
 
 export function MovieCard({ movie }: { movie: Movie }) {
   const [showOverlay, setShowOverlay] = useState(false)
+  const [showRequestDialog, setShowRequestDialog] = useState(false)
 
   const handleToggle = useCallback(() => {
     setShowOverlay((prev) => !prev)
@@ -42,8 +44,27 @@ export function MovieCard({ movie }: { movie: Movie }) {
           showOverlay ? "opacity-100" : "opacity-0 md:group-hover:opacity-100"
         }`}
       >
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform duration-200 hover:scale-110">
-          <Play className="h-5 w-5 fill-current" />
+        <div className="flex gap-2">
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              // Play action
+            }}
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform duration-200 hover:scale-110"
+            aria-label={`Play ${movie.title}`}
+          >
+            <Play className="h-5 w-5 fill-current" />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              setShowRequestDialog(true)
+            }}
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-lg transition-transform duration-200 hover:scale-110"
+            aria-label={`Request ${movie.title}`}
+          >
+            <Plus className="h-5 w-5" />
+          </button>
         </div>
 
         <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-background/90 to-transparent p-3">
@@ -59,6 +80,11 @@ export function MovieCard({ movie }: { movie: Movie }) {
           </div>
         </div>
       </div>
+      <RequestDialog 
+        isOpen={showRequestDialog}
+        onClose={() => setShowRequestDialog(false)}
+        prefilledTitle={movie.title}
+      />
     </article>
   )
 }

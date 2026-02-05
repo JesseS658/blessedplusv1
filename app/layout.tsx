@@ -1,10 +1,8 @@
 import React from "react"
 import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
+import { Toaster } from '@/components/ui/toaster'
 
 import './globals.css'
-
-const _inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
   title: 'Blessed+ - Watch Movies & TV Shows Online',
@@ -22,7 +20,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="font-sans antialiased overflow-x-hidden">{children}</body>
+      <body className="font-sans antialiased overflow-x-hidden">
+        {children}
+        <Toaster />
+      </body>
     </html>
   )
 }
